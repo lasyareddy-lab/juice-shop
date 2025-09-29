@@ -28,8 +28,18 @@ export function updateUserProfile () {
       }
 
       challengeUtils.solveIf(challenges.csrfChallenge, () => {
-        return ((req.headers.origin?.includes('://htmledit.squarefree.com')) ??
-          (req.headers.referer?.includes('://htmledit.squarefree.com'))) &&
+        const allowedHost = 'htmledit.squarefree.com'
+        function isAllowedRefererOrOrigin(headerValue: string | undefined): boolean {
+          if (!headerValue) return false
+          try {
+            const urlObj = new URL(headerValue)
+            return urlObj.hostname === allowedHost
+          } catch (e) {
+            return false
+          }
+        }
+        return (isAllowedRefererOrOrigin(req.headers.origin) ||
+          isAllowedRefererOrOrigin(req.headers.referer)) &&
           req.body.username !== user.username
       })
 
